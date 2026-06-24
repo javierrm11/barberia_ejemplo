@@ -1,26 +1,94 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ===== Reset & base ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), sans-serif;
+  background: #0e0e0e;
+  color: #f2e8d5;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: #c9a45c; color: #0e0e0e; }
+
+/* ===== Keyframes ===== */
+@keyframes spinpole { to { background-position: 0 -28px; } }
+@keyframes floatpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes revealIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+/* pure-CSS scroll reveal — JS-independent, always ends visible (fill both) */
+[data-reveal] {
+  animation: revealIn both linear;
+  animation-timeline: view();
+  animation-range: entry 0% entry 38%;
+}
+
+/* ===== Nav underline ===== */
+.navlink { position: relative; }
+.navlink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 0;
+  height: 1px;
+  background: #c9a45c;
+  transition: width .3s ease;
+}
+.navlink:hover::after { width: 100%; }
+
+/* ===== Hover interactions (replicating prototype style-hover) ===== */
+.btn-gold { transition: background .25s ease; }
+.btn-gold:hover { background: #dab86e; }
+
+.btn-primary { transition: transform .2s ease, box-shadow .2s ease; }
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 38px rgba(201,164,92,.35);
+}
+
+.btn-primary-lg { transition: transform .2s ease, box-shadow .2s ease; }
+.btn-primary-lg:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 50px rgba(201,164,92,.42);
+}
+
+.btn-outline { transition: background .25s ease, color .25s ease; }
+.btn-outline:hover { background: #c9a45c; color: #0e0e0e; }
+
+.btn-outline-sm { transition: background .25s ease, color .25s ease; }
+.btn-outline-sm:hover { background: #c9a45c; color: #0e0e0e; }
+
+.svc-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.svc-card:hover {
+  transform: translateY(-5px);
+  border-color: #c9a45c;
+  box-shadow: 0 16px 40px rgba(0,0,0,.5);
+}
+
+.gal-item { transition: border-color .25s ease; }
+.gal-item:hover { border-color: #c9a45c; }
+.gal-overlay { transition: background .3s ease, opacity .3s ease; }
+.gal-item:hover .gal-overlay { opacity: 1; background: rgba(201,164,92,.18); }
+
+.social { transition: background .25s ease, color .25s ease; }
+.social:hover { background: #c9a45c; color: #0e0e0e; }
+
+.fab { transition: background .25s ease; }
+.fab:hover { background: #1fb855; }
+
+/* ===== Responsive: stack + mobile nav ===== */
+@media (max-width: 860px) {
+  .desk-nav { display: none !important; }
+  .burger { display: flex !important; }
+  .nav-cta-text { display: none !important; }
+  .two-col { flex-direction: column !important; }
+  .two-col > * { width: 100% !important; }
+  .hero-h1 { font-size: 64px !important; }
+  .gallery-cols { column-count: 2 !important; }
+  .sec-pad { padding-left: 22px !important; padding-right: 22px !important; }
+}
+@media (max-width: 520px) {
+  .hero-h1 { font-size: 46px !important; }
+  .gallery-cols { column-count: 1 !important; }
+  .proc-row { flex-direction: column !important; }
+  .proc-line { display: none !important; }
 }
