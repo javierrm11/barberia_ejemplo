@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 /* ===== Fonts ===== */
@@ -57,16 +58,6 @@ const icoCrown = (
     <path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z" />
   </svg>
 );
-const icoComb = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-    <path d="M3 9h18" /><path d="M5 9v6M9 9v6M13 9v6M17 9v6M21 9v6" />
-  </svg>
-);
-const icoBrush = (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-    <path d="M9 14l6-6" /><path d="M14 4l6 6-3 3-6-6z" /><path d="M9 14c-3 1-5 4-5 6 2 0 5-2 6-5z" />
-  </svg>
-);
 
 /* ===== Data ===== */
 type Service = { name: string; price: string; desc: string; icon: ReactNode };
@@ -79,8 +70,8 @@ const services: Service[] = [
   { name: "Ritual Premium", price: "35€", desc: "Corte + barba + tratamiento facial + masaje craneal.", icon: icoCrown },
 ];
 
-const galIcons = [icoScissors, icoRazor, icoBeard, icoComb, icoBrush, icoCombo, icoScissors, icoRazor];
 const galHeights = [240, 300, 210, 280, 320, 230, 290, 250];
+const galImages = galHeights.map((_, i) => `/images/galeria/imagen-${i + 1}.jpg`);
 
 const testimonials = [
   { initials: "CM", name: "Carlos M.", area: "Centro", text: "El mejor corte que me han hecho en Córdoba. Ambiente increíble y trato de 10." },
@@ -250,18 +241,13 @@ export default function Home() {
       <section style={{ background: "#1a1a1a", borderTop: "1px solid rgba(201,164,92,.25)", borderBottom: "1px solid rgba(201,164,92,.25)" }}>
         {isMobile ? (
           /* Móvil: slider automático cada 1.5s */
-          <div style={{ padding: "16px 20px 14px" }}>
+          <div style={{ padding: "20px" }}>
             <div style={{ position: "relative", height: 26 }}>
               {trustItems.map((b, i) => (
                 <div key={i} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 11, textAlign: "center", opacity: i === trustIdx ? 1 : 0, transition: "opacity .5s ease", pointerEvents: "none", willChange: "opacity" }}>
                   <span style={{ color: GOLD, fontSize: b.size }}>{b.icon}</span>
                   <span style={{ fontSize: 14, color: "#f2e8d5", fontWeight: 500, whiteSpace: "nowrap" }}>{b.text}</span>
                 </div>
-              ))}
-            </div>
-            <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 12 }}>
-              {trustItems.map((_, i) => (
-                <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", background: i === trustIdx ? GOLD : "rgba(201,164,92,.3)", transition: "background .3s ease" }} />
               ))}
             </div>
           </div>
@@ -327,11 +313,8 @@ export default function Home() {
         <div className="two-col" style={{ maxWidth: 1180, margin: "0 auto", display: "flex", gap: 64, alignItems: "center" }}>
           <div data-reveal style={{ width: "46%", position: "relative" }}>
             <div style={{ position: "relative", aspectRatio: "4 / 5", background: "radial-gradient(120% 90% at 40% 30%, #2a2018, #0e0e0e)", borderRadius: 4, overflow: "hidden", boxShadow: "0 24px 60px rgba(0,0,0,.55)" }}>
-              <div style={{ position: "absolute", inset: 16, border: "1px solid rgba(201,164,92,.35)" }} />
-              <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, color: "rgba(242,232,213,.4)" }}>
-                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="rgba(201,164,92,.6)" strokeWidth="1.3"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><line x1="8.5" y1="7.7" x2="20" y2="16" /><line x1="8.5" y1="16.3" x2="20" y2="8" /></svg>
-                <div style={{ fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", textAlign: "center", padding: "0 20px" }}>Imagen · barbero principal trabajando<br /><span style={{ opacity: .6 }}>(blanco y negro, tinte cálido)</span></div>
-              </div>
+              <Image src="/images/barbero.jpg" alt="Barbero principal de El Ejemplo trabajando" fill sizes="(max-width:860px) 100vw, 46vw" style={{ objectFit: "cover" }} priority />
+              <div style={{ position: "absolute", inset: 16, border: "1px solid rgba(201,164,92,.35)", pointerEvents: "none" }} />
             </div>
             <div style={{ position: "absolute", bottom: -22, right: -18, background: "#0e0e0e", border: `1px solid ${GOLD}`, borderRadius: 4, padding: "16px 22px", textAlign: "center", boxShadow: "0 12px 30px rgba(0,0,0,.5)" }}>
               <div style={{ fontFamily: FF_PLAY, color: GOLD, fontSize: 34, fontWeight: 800, lineHeight: 1 }}>40</div>
@@ -367,12 +350,9 @@ export default function Home() {
             <div>
               <div style={{ position: "relative", borderRadius: 3, overflow: "hidden", border: "1px solid rgba(201,164,92,.22)" }}>
                 <div style={{ display: "flex", transform: `translateX(-${galIdx * 100}%)`, transition: "transform .5s ease" }}>
-                  {galHeights.map((_, i) => (
-                    <div key={i} onClick={() => setLightbox(i)} style={{ flex: "0 0 100%", position: "relative", cursor: "pointer", height: 360, background: "radial-gradient(120% 100% at 40% 20%, #241c15, #0e0e0e)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <div style={{ color: "rgba(242,232,213,.32)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                        <span>{galIcons[i]}</span>
-                        <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase" }}>Foto {i + 1}</span>
-                      </div>
+                  {galImages.map((src, i) => (
+                    <div key={i} onClick={() => setLightbox(i)} style={{ flex: "0 0 100%", position: "relative", cursor: "pointer", height: 360, background: "#241c15" }}>
+                      <Image src={src} alt={`Trabajo de barbería ${i + 1}`} fill sizes="100vw" style={{ objectFit: "cover" }} />
                     </div>
                   ))}
                 </div>
@@ -388,11 +368,8 @@ export default function Home() {
           ) : (
             <div className="gallery-cols" style={{ columnCount: 4, columnGap: 18 }}>
               {galHeights.map((h, i) => (
-                <div key={i} data-reveal className="gal-item" onClick={() => setLightbox(i)} style={{ breakInside: "avoid", marginBottom: 18, position: "relative", border: "1px solid rgba(201,164,92,.22)", borderRadius: 3, overflow: "hidden", cursor: "pointer", height: h, background: "radial-gradient(120% 100% at 40% 20%, #241c15, #0e0e0e)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <div style={{ color: "rgba(242,232,213,.32)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                    <span>{galIcons[i]}</span>
-                    <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase" }}>Foto {i + 1}</span>
-                  </div>
+                <div key={i} data-reveal className="gal-item" onClick={() => setLightbox(i)} style={{ breakInside: "avoid", marginBottom: 18, position: "relative", border: "1px solid rgba(201,164,92,.22)", borderRadius: 3, overflow: "hidden", cursor: "pointer", height: h, background: "#241c15" }}>
+                  <Image src={galImages[i]} alt={`Trabajo de barbería ${i + 1}`} fill sizes="(max-width:860px) 50vw, 25vw" style={{ objectFit: "cover" }} />
                   <div className="gal-overlay" style={{ position: "absolute", inset: 0, background: "rgba(201,164,92,0)", display: "flex", alignItems: "center", justifyContent: "center", opacity: 0 }}>
                     <span style={{ width: 44, height: 44, borderRadius: "50%", border: `1px solid ${GOLD}`, background: "rgba(14,14,14,.6)", color: GOLD, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>⤢</span>
                   </div>
@@ -411,9 +388,9 @@ export default function Home() {
             <div style={{ fontFamily: FF_BEBAS, color: GOLD, fontSize: 20, letterSpacing: ".28em", marginBottom: 10 }}>SIN LLAMADAS, SIN ESPERAS</div>
             <h2 style={{ fontFamily: FF_PLAY, fontWeight: 800, color: "#f2e8d5", fontSize: "clamp(32px,4.6vw,52px)" }}>Reservar es así de fácil</h2>
           </div>
-          <div data-reveal style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, margin: "0 auto 50px", fontSize: 13, color: GOLD, border: "1px solid rgba(201,164,92,.4)", background: "rgba(201,164,92,.06)", padding: "9px 18px", borderRadius: 30, width: "max-content", maxWidth: "100%" }}>
-            <span style={{ position: "relative", width: 8, height: 8 }}><span style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "#5cc97a" }} /></span>
-            Te atiende nuestro <strong style={{ color: "#f2e8d5", fontWeight: 700 }}>asistente con IA</strong> · disponible 24/7
+          <div data-reveal style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 9, margin: "0 auto 50px", fontSize: 13, color: GOLD, border: "1px solid rgba(201,164,92,.4)", background: "rgba(201,164,92,.06)", padding: isMobile ? "10px 18px" : "9px 18px", borderRadius: isMobile ? 16 : 30, width: "max-content", maxWidth: "100%" }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#5cc97a", flex: "none" }} />
+            <span style={{ textAlign: isMobile ? "left" : "center", lineHeight: 1.4 }}>Te atiende nuestro <strong style={{ color: "#f2e8d5", fontWeight: 700 }}>asistente con IA</strong> · disponible 24/7</span>
           </div>
           <div className="proc-row" style={{ display: "flex", alignItems: "flex-start", gap: 0 }}>
             {[
@@ -609,10 +586,8 @@ export default function Home() {
         <div onClick={closeLightbox} style={{ position: "fixed", inset: 0, zIndex: 70, background: "rgba(8,7,6,.94)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 40 }}>
           <button onClick={closeLightbox} aria-label="Cerrar" style={{ position: "absolute", top: 24, right: 30, background: "transparent", border: "none", color: GOLD, fontSize: 34, cursor: "pointer", lineHeight: 1 }}>×</button>
           <button onClick={prevLightbox} aria-label="Anterior" style={{ position: "absolute", left: 24, top: "50%", transform: "translateY(-50%)", width: 50, height: 50, borderRadius: "50%", border: "1px solid rgba(201,164,92,.5)", background: "rgba(14,14,14,.6)", color: GOLD, fontSize: 22, cursor: "pointer" }}>‹</button>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: "min(620px,90vw)", aspectRatio: "4 / 5", border: `1px solid ${GOLD}`, borderRadius: 4, background: "radial-gradient(120% 100% at 40% 20%, #241c15, #0e0e0e)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, color: "rgba(242,232,213,.45)" }}>
-            <span style={{ fontSize: 54, color: "rgba(201,164,92,.6)" }}>✂</span>
-            <div style={{ fontSize: 13, letterSpacing: ".14em", textTransform: "uppercase" }}>Foto {lightbox + 1} · Galería de trabajos</div>
-            <div style={{ fontSize: 11, opacity: .6 }}>(reemplazar por foto editorial real)</div>
+          <div onClick={(e) => e.stopPropagation()} style={{ position: "relative", width: "min(620px,90vw)", aspectRatio: "4 / 5", border: `1px solid ${GOLD}`, borderRadius: 4, overflow: "hidden", background: "#241c15" }}>
+            <Image src={galImages[lightbox]} alt={`Trabajo de barbería ${lightbox + 1}`} fill sizes="(max-width:680px) 90vw, 620px" style={{ objectFit: "cover" }} />
           </div>
           <button onClick={nextLightbox} aria-label="Siguiente" style={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)", width: 50, height: 50, borderRadius: "50%", border: "1px solid rgba(201,164,92,.5)", background: "rgba(14,14,14,.6)", color: GOLD, fontSize: 22, cursor: "pointer" }}>›</button>
         </div>
