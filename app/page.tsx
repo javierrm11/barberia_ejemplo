@@ -96,10 +96,41 @@ const navItems = [
   { href: "#contacto", label: "Contacto" },
 ];
 
+const trustItems = [
+  { icon: "✂", size: 20, text: "15 años de oficio" },
+  { icon: "★", size: 18, text: "Valoración 4.9/5 en Google" },
+  { icon: "📍", size: 18, text: "Centro de Córdoba" },
+  { icon: "💬", size: 18, text: "Reserva en 30 segundos" },
+];
+
+/* Detecta viewport móvil (mismo breakpoint que el CSS) */
+function useIsMobile(maxWidth = 860) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width:${maxWidth}px)`);
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [maxWidth]);
+  return isMobile;
+}
+
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
+
+  const isMobile = useIsMobile();
+  const [trustIdx, setTrustIdx] = useState(0);
+  const [galIdx, setGalIdx] = useState(0);
+  const [waPopup, setWaPopup] = useState(false);
+
+  /* Notificación de WhatsApp: aparece a los 3s (una sola vez) */
+  useEffect(() => {
+    const id = setTimeout(() => setWaPopup(true), 3000);
+    return () => clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -107,6 +138,23 @@ export default function Home() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /* Trust strip: auto-avance cada 1.5s en móvil */
+  useEffect(() => {
+    if (!isMobile) return;
+    const id = setInterval(() => setTrustIdx((i) => (i + 1) % trustItems.length), 1500);
+    return () => clearInterval(id);
+  }, [isMobile]);
+
+  /* Galería: auto-avance cada 3s en móvil */
+  useEffect(() => {
+    if (!isMobile) return;
+    const id = setInterval(() => setGalIdx((i) => (i + 1) % galHeights.length), 3000);
+    return () => clearInterval(id);
+  }, [isMobile]);
+
+  const galPrev = () => setGalIdx((i) => (i + galHeights.length - 1) % galHeights.length);
+  const galNext = () => setGalIdx((i) => (i + 1) % galHeights.length);
 
   const toggleMenu = () => setMenuOpen((o) => !o);
   const closeLightbox = () => setLightbox(null);
@@ -137,7 +185,7 @@ export default function Home() {
       >
         <a href="#inicio" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none" }}>
           <span style={{ width: 38, height: 38, border: `1.5px solid ${GOLD}`, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 20, flex: "none" }}>E</span>
-          <span style={{ fontFamily: FF_PLAY, color: "#f2e8d5", fontSize: 18, letterSpacing: ".02em", whiteSpace: "nowrap" }}>Barbería El Ejemplo</span>
+          <span style={{ fontFamily: FF_PLAY, color: "#f2e8d5", fontSize: 18, letterSpacing: ".02em", whiteSpace: "nowrap" }}></span>
         </a>
         <div className="desk-nav" style={{ display: "flex", gap: 32, fontSize: 13.5, letterSpacing: ".04em", color: "#f2e8d5" }}>
           {navItems.map((n) => (
@@ -177,10 +225,7 @@ export default function Home() {
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 300, background: "radial-gradient(60% 100% at 50% 0%, rgba(201,164,92,.10), transparent 70%)", pointerEvents: "none" }} />
 
         <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div data-reveal style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 12.5, letterSpacing: ".16em", textTransform: "uppercase", color: GOLD, marginBottom: 18 }}>
-            <span style={{ letterSpacing: ".12em" }}>★★★★★</span>
-            <span style={{ color: "rgba(242,232,213,.78)" }}>+200 clientes confían en nosotros</span>
-          </div>
+          
           <div data-reveal style={{ fontFamily: FF_PINYON, color: GOLD, fontSize: "clamp(34px,5vw,50px)", lineHeight: 1, marginBottom: 2 }}>desde 1985</div>
           <h1 data-reveal className="hero-h1" style={{ fontFamily: FF_PLAY, fontWeight: 900, textTransform: "uppercase", color: "#f2e8d5", fontSize: "clamp(46px,9vw,120px)", lineHeight: .92, letterSpacing: ".005em" }}>El arte<br />clásico</h1>
           <div data-reveal style={{ fontFamily: FF_BEBAS, color: "rgba(242,232,213,.85)", fontSize: "clamp(18px,2.4vw,26px)", letterSpacing: ".3em", marginTop: 16 }}>DE LA BARBERÍA</div>
@@ -203,25 +248,39 @@ export default function Home() {
 
       {/* ============ FRANJA DE CONFIANZA ============ */}
       <section style={{ background: "#1a1a1a", borderTop: "1px solid rgba(201,164,92,.25)", borderBottom: "1px solid rgba(201,164,92,.25)" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexWrap: "wrap", alignItems: "stretch" }}>
-          {[
-            { icon: "✂", size: 20, text: "15 años de oficio", border: true },
-            { icon: "★", size: 18, text: "Valoración 4.9/5 en Google", border: true },
-            { icon: "📍", size: 18, text: "Centro de Córdoba", border: true },
-            { icon: "💬", size: 18, text: "Reserva en 30 segundos", border: false },
-          ].map((b, i) => (
-            <div key={i} style={{ flex: "1 1 220px", display: "flex", alignItems: "center", justifyContent: "center", gap: 11, padding: "24px 20px", borderRight: b.border ? "1px solid rgba(201,164,92,.18)" : undefined, textAlign: "center" }}>
-              <span style={{ color: GOLD, fontSize: b.size }}>{b.icon}</span>
-              <span style={{ fontSize: 14, color: "#f2e8d5", fontWeight: 500 }}>{b.text}</span>
+        {isMobile ? (
+          /* Móvil: slider automático cada 1.5s */
+          <div style={{ padding: "16px 20px 14px" }}>
+            <div style={{ position: "relative", height: 26 }}>
+              {trustItems.map((b, i) => (
+                <div key={i} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 11, textAlign: "center", opacity: i === trustIdx ? 1 : 0, transition: "opacity .5s ease", pointerEvents: "none", willChange: "opacity" }}>
+                  <span style={{ color: GOLD, fontSize: b.size }}>{b.icon}</span>
+                  <span style={{ fontSize: 14, color: "#f2e8d5", fontWeight: 500, whiteSpace: "nowrap" }}>{b.text}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+            <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 12 }}>
+              {trustItems.map((_, i) => (
+                <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", background: i === trustIdx ? GOLD : "rgba(201,164,92,.3)", transition: "background .3s ease" }} />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexWrap: "wrap", alignItems: "stretch" }}>
+            {trustItems.map((b, i) => (
+              <div key={i} style={{ flex: "1 1 220px", display: "flex", alignItems: "center", justifyContent: "center", gap: 11, padding: "24px 20px", borderRight: i < trustItems.length - 1 ? "1px solid rgba(201,164,92,.18)" : undefined, textAlign: "center" }}>
+                <span style={{ color: GOLD, fontSize: b.size }}>{b.icon}</span>
+                <span style={{ fontSize: 14, color: "#f2e8d5", fontWeight: 500 }}>{b.text}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ============ SERVICIOS ============ */}
-      <section id="servicios" className="sec-pad" style={{ background: "#0e0e0e", padding: "100px 40px", scrollMarginTop: 72 }}>
+      <section id="servicios" className="sec-pad" style={{ background: "#0e0e0e", padding: isMobile ? "64px 22px" : "100px 40px", scrollMarginTop: 72 }}>
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-          <div data-reveal style={{ textAlign: "center", marginBottom: 56 }}>
+          <div data-reveal style={{ textAlign: "center", marginBottom: isMobile ? 34 : 56 }}>
             <div style={{ fontFamily: FF_BEBAS, color: GOLD, fontSize: 20, letterSpacing: ".28em", marginBottom: 10 }}>TARIFAS</div>
             <h2 style={{ fontFamily: FF_PLAY, fontWeight: 800, textTransform: "uppercase", color: "#f2e8d5", fontSize: "clamp(34px,5vw,54px)", lineHeight: 1.04 }}>Nuestros servicios</h2>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, margin: "18px auto 0", maxWidth: 340 }}>
@@ -231,19 +290,35 @@ export default function Home() {
             </div>
             <p style={{ color: "rgba(242,232,213,.6)", fontSize: 16, marginTop: 14 }}>Tarifas claras, sin sorpresas</p>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 22 }}>
-            {services.map((s) => (
-              <div key={s.name} data-reveal className="svc-card" style={{ background: "#1a1a1a", border: "1px solid rgba(201,164,92,.28)", borderRadius: 4, padding: "34px 30px", display: "flex", flexDirection: "column", position: "relative" }}>
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, marginBottom: 18 }}>
-                  <span style={{ width: 52, height: 52, border: "1px solid rgba(201,164,92,.4)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, flex: "none" }}>{s.icon}</span>
-                  <span style={{ fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 34, lineHeight: 1, whiteSpace: "nowrap" }}>{s.price}</span>
+          {isMobile ? (
+            /* Móvil: tarjetas apiladas compactas (icono · nombre+desc · precio) */
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {services.map((s) => (
+                <a key={s.name} href={WA_LINK} target="_blank" rel="noopener noreferrer" className="svc-card" style={{ background: "#1a1a1a", border: "1px solid rgba(201,164,92,.28)", borderRadius: 4, padding: "16px 16px", display: "flex", alignItems: "center", gap: 14, textDecoration: "none" }}>
+                  <span style={{ width: 44, height: 44, border: "1px solid rgba(201,164,92,.4)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, flex: "none" }}>{s.icon}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <h3 style={{ fontFamily: FF_PLAY, color: "#f2e8d5", fontSize: 17, fontWeight: 600, lineHeight: 1.2 }}>{s.name}</h3>
+                    <p style={{ color: "rgba(242,232,213,.6)", fontSize: 12.5, lineHeight: 1.45, marginTop: 4 }}>{s.desc}</p>
+                  </div>
+                  <span style={{ fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 26, lineHeight: 1, whiteSpace: "nowrap", flex: "none" }}>{s.price}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 22 }}>
+              {services.map((s) => (
+                <div key={s.name} data-reveal className="svc-card" style={{ background: "#1a1a1a", border: "1px solid rgba(201,164,92,.28)", borderRadius: 4, padding: "34px 30px", display: "flex", flexDirection: "column", position: "relative" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, marginBottom: 18 }}>
+                    <span style={{ width: 52, height: 52, border: "1px solid rgba(201,164,92,.4)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: GOLD, flex: "none" }}>{s.icon}</span>
+                    <span style={{ fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 34, lineHeight: 1, whiteSpace: "nowrap" }}>{s.price}</span>
+                  </div>
+                  <h3 style={{ fontFamily: FF_PLAY, color: "#f2e8d5", fontSize: 23, fontWeight: 600, marginBottom: 10 }}>{s.name}</h3>
+                  <p style={{ color: "rgba(242,232,213,.62)", fontSize: 14.5, lineHeight: 1.6, flex: 1 }}>{s.desc}</p>
+                  <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className="btn-outline-sm" style={{ marginTop: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, border: "1px solid rgba(201,164,92,.5)", color: GOLD, padding: 12, borderRadius: 3, fontWeight: 700, fontSize: 13, letterSpacing: ".05em", textDecoration: "none" }}>RESERVAR</a>
                 </div>
-                <h3 style={{ fontFamily: FF_PLAY, color: "#f2e8d5", fontSize: 23, fontWeight: 600, marginBottom: 10 }}>{s.name}</h3>
-                <p style={{ color: "rgba(242,232,213,.62)", fontSize: 14.5, lineHeight: 1.6, flex: 1 }}>{s.desc}</p>
-                <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className="btn-outline-sm" style={{ marginTop: 22, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, border: "1px solid rgba(201,164,92,.5)", color: GOLD, padding: 12, borderRadius: 3, fontWeight: 700, fontSize: 13, letterSpacing: ".05em", textDecoration: "none" }}>RESERVAR</a>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -287,19 +362,44 @@ export default function Home() {
             <div style={{ fontFamily: FF_BEBAS, color: GOLD, fontSize: 20, letterSpacing: ".28em", marginBottom: 10 }}>GALERÍA</div>
             <h2 style={{ fontFamily: FF_PLAY, fontWeight: 800, color: "#f2e8d5", fontSize: "clamp(32px,4.6vw,52px)", lineHeight: 1.04 }}>Cortes que hablan por nosotros</h2>
           </div>
-          <div className="gallery-cols" style={{ columnCount: 4, columnGap: 18 }}>
-            {galHeights.map((h, i) => (
-              <div key={i} data-reveal className="gal-item" onClick={() => setLightbox(i)} style={{ breakInside: "avoid", marginBottom: 18, position: "relative", border: "1px solid rgba(201,164,92,.22)", borderRadius: 3, overflow: "hidden", cursor: "pointer", height: h, background: "radial-gradient(120% 100% at 40% 20%, #241c15, #0e0e0e)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ color: "rgba(242,232,213,.32)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                  <span>{galIcons[i]}</span>
-                  <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase" }}>Foto {i + 1}</span>
+          {isMobile ? (
+            /* Móvil: carrusel automático cada 3s + manual */
+            <div>
+              <div style={{ position: "relative", borderRadius: 3, overflow: "hidden", border: "1px solid rgba(201,164,92,.22)" }}>
+                <div style={{ display: "flex", transform: `translateX(-${galIdx * 100}%)`, transition: "transform .5s ease" }}>
+                  {galHeights.map((_, i) => (
+                    <div key={i} onClick={() => setLightbox(i)} style={{ flex: "0 0 100%", position: "relative", cursor: "pointer", height: 360, background: "radial-gradient(120% 100% at 40% 20%, #241c15, #0e0e0e)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <div style={{ color: "rgba(242,232,213,.32)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                        <span>{galIcons[i]}</span>
+                        <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase" }}>Foto {i + 1}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <div className="gal-overlay" style={{ position: "absolute", inset: 0, background: "rgba(201,164,92,0)", display: "flex", alignItems: "center", justifyContent: "center", opacity: 0 }}>
-                  <span style={{ width: 44, height: 44, borderRadius: "50%", border: `1px solid ${GOLD}`, background: "rgba(14,14,14,.6)", color: GOLD, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>⤢</span>
-                </div>
+                <button onClick={galPrev} aria-label="Foto anterior" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", width: 42, height: 42, borderRadius: "50%", border: `1px solid ${GOLD}`, background: "rgba(14,14,14,.65)", color: GOLD, fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>‹</button>
+                <button onClick={galNext} aria-label="Foto siguiente" style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", width: 42, height: 42, borderRadius: "50%", border: `1px solid ${GOLD}`, background: "rgba(14,14,14,.65)", color: GOLD, fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>›</button>
               </div>
-            ))}
-          </div>
+              <div style={{ display: "flex", justifyContent: "center", gap: 7, marginTop: 16 }}>
+                {galHeights.map((_, i) => (
+                  <button key={i} onClick={() => setGalIdx(i)} aria-label={`Ir a la foto ${i + 1}`} style={{ width: i === galIdx ? 20 : 7, height: 7, borderRadius: 4, border: "none", padding: 0, cursor: "pointer", background: i === galIdx ? GOLD : "rgba(201,164,92,.3)", transition: "width .3s ease, background .3s ease" }} />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="gallery-cols" style={{ columnCount: 4, columnGap: 18 }}>
+              {galHeights.map((h, i) => (
+                <div key={i} data-reveal className="gal-item" onClick={() => setLightbox(i)} style={{ breakInside: "avoid", marginBottom: 18, position: "relative", border: "1px solid rgba(201,164,92,.22)", borderRadius: 3, overflow: "hidden", cursor: "pointer", height: h, background: "radial-gradient(120% 100% at 40% 20%, #241c15, #0e0e0e)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div style={{ color: "rgba(242,232,213,.32)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                    <span>{galIcons[i]}</span>
+                    <span style={{ fontSize: 10.5, letterSpacing: ".12em", textTransform: "uppercase" }}>Foto {i + 1}</span>
+                  </div>
+                  <div className="gal-overlay" style={{ position: "absolute", inset: 0, background: "rgba(201,164,92,0)", display: "flex", alignItems: "center", justifyContent: "center", opacity: 0 }}>
+                    <span style={{ width: 44, height: 44, borderRadius: "50%", border: `1px solid ${GOLD}`, background: "rgba(14,14,14,.6)", color: GOLD, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>⤢</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -328,27 +428,45 @@ export default function Home() {
       </section>
 
       {/* ============ TESTIMONIOS ============ */}
-      <section className="sec-pad" style={{ background: "#0e0e0e", padding: "100px 40px" }}>
+      <section className="sec-pad" style={{ background: "#0e0e0e", padding: isMobile ? "64px 22px" : "100px 40px" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-          <div data-reveal style={{ textAlign: "center", marginBottom: 50 }}>
+          <div data-reveal style={{ textAlign: "center", marginBottom: isMobile ? 34 : 50 }}>
             <div style={{ fontFamily: FF_BEBAS, color: GOLD, fontSize: 20, letterSpacing: ".28em", marginBottom: 10 }}>RESEÑAS</div>
             <h2 style={{ fontFamily: FF_PLAY, fontWeight: 800, color: "#f2e8d5", fontSize: "clamp(32px,4.6vw,52px)" }}>Lo que dicen nuestros clientes</h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 22 }}>
-            {testimonials.map((t) => (
-              <div key={t.name} data-reveal style={{ background: "#1a1a1a", border: "1px solid rgba(201,164,92,.28)", borderRadius: 4, padding: "32px 28px", display: "flex", flexDirection: "column" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
-                  <span style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(201,164,92,.12)", border: "1px solid rgba(201,164,92,.5)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 18, flex: "none" }}>{t.initials}</span>
-                  <div>
-                    <div style={{ color: "#f2e8d5", fontWeight: 600, fontSize: 15 }}>{t.name}</div>
-                    <div style={{ color: "rgba(242,232,213,.5)", fontSize: 12.5 }}>{t.area}</div>
+          {isMobile ? (
+            /* Móvil: reseñas compactas apiladas */
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {testimonials.map((t) => (
+                <div key={t.name} style={{ background: "#1a1a1a", border: "1px solid rgba(201,164,92,.28)", borderRadius: 4, padding: "16px 16px", display: "flex", gap: 13 }}>
+                  <span style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(201,164,92,.12)", border: "1px solid rgba(201,164,92,.5)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 15, flex: "none" }}>{t.initials}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+                      <div style={{ color: "#f2e8d5", fontWeight: 600, fontSize: 14 }}>{t.name} <span style={{ color: "rgba(242,232,213,.5)", fontWeight: 400, fontSize: 12 }}>· {t.area}</span></div>
+                      <span style={{ color: GOLD, letterSpacing: ".08em", fontSize: 11, flex: "none" }}>★★★★★</span>
+                    </div>
+                    <p style={{ color: "rgba(242,232,213,.74)", fontSize: 13, lineHeight: 1.5, fontStyle: "italic", marginTop: 5 }}>&quot;{t.text}&quot;</p>
                   </div>
                 </div>
-                <div style={{ color: GOLD, letterSpacing: ".14em", fontSize: 14, marginBottom: 14 }}>★★★★★</div>
-                <p style={{ color: "rgba(242,232,213,.78)", fontSize: 15, lineHeight: 1.7, fontStyle: "italic" }}>&quot;{t.text}&quot;</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 22 }}>
+              {testimonials.map((t) => (
+                <div key={t.name} data-reveal style={{ background: "#1a1a1a", border: "1px solid rgba(201,164,92,.28)", borderRadius: 4, padding: "32px 28px", display: "flex", flexDirection: "column" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 18 }}>
+                    <span style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(201,164,92,.12)", border: "1px solid rgba(201,164,92,.5)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 18, flex: "none" }}>{t.initials}</span>
+                    <div>
+                      <div style={{ color: "#f2e8d5", fontWeight: 600, fontSize: 15 }}>{t.name}</div>
+                      <div style={{ color: "rgba(242,232,213,.5)", fontSize: 12.5 }}>{t.area}</div>
+                    </div>
+                  </div>
+                  <div style={{ color: GOLD, letterSpacing: ".14em", fontSize: 14, marginBottom: 14 }}>★★★★★</div>
+                  <p style={{ color: "rgba(242,232,213,.78)", fontSize: 15, lineHeight: 1.7, fontStyle: "italic" }}>&quot;{t.text}&quot;</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -410,9 +528,9 @@ export default function Home() {
       </section>
 
       {/* ============ FOOTER ============ */}
-      <footer className="sec-pad" style={{ background: "#0a0908", padding: "70px 40px 36px" }}>
-        <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 1.4fr", gap: 44 }}>
-          <div>
+      <footer className="sec-pad" style={{ background: "#0a0908", padding: isMobile ? "56px 22px 32px" : "70px 40px 36px" }}>
+        <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "1.6fr 1fr 1fr 1.4fr", gap: isMobile ? "34px 24px" : 44 }}>
+          <div style={isMobile ? { gridColumn: "1 / -1" } : undefined}>
             <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 16 }}>
               <span style={{ width: 38, height: 38, border: `1.5px solid ${GOLD}`, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FF_PLAY, fontWeight: 700, color: GOLD, fontSize: 20 }}>E</span>
               <span style={{ fontFamily: FF_PLAY, color: "#f2e8d5", fontSize: 18 }}>Barbería El Ejemplo</span>
@@ -441,7 +559,7 @@ export default function Home() {
               <span>Corte clásico</span><span>Corte + barba</span><span>Afeitado tradicional</span><span>Arreglo de barba</span><span>Ritual Premium</span>
             </div>
           </div>
-          <div>
+          <div style={isMobile ? { gridColumn: "1 / -1" } : undefined}>
             <div style={{ fontFamily: FF_BEBAS, color: GOLD, fontSize: 16, letterSpacing: ".2em", marginBottom: 18 }}>CONTACTO</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 11, fontSize: 14, color: "rgba(242,232,213,.6)" }}>
               <span>📍 Calle Ejemplo 12, 14001 Córdoba</span>
@@ -452,13 +570,36 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div style={{ maxWidth: 1180, margin: "44px auto 0", paddingTop: 24, borderTop: "1px solid rgba(201,164,92,.2)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+        <div style={{ maxWidth: 1180, margin: "44px auto 0", paddingTop: 24, borderTop: "1px solid rgba(201,164,92,.2)", display: "flex", justifyContent: isMobile ? "center" : "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, textAlign: isMobile ? "center" : "left" }}>
           <div style={{ fontSize: 12.5, color: "rgba(242,232,213,.4)" }}>© 2026 Barbería El Ejemplo · Córdoba, España. Todos los derechos reservados.</div>
           <div style={{ fontSize: 12.5, color: "rgba(242,232,213,.4)" }}>Hecho con oficio ✂</div>
         </div>
       </footer>
 
-      {/* ============ FLOATING WHATSAPP ============ */}
+      {/* ============ FLOATING WHATSAPP + NOTIFICACIÓN ============ */}
+      {waPopup && (
+        <a
+          href={WA_LINK}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ position: "fixed", bottom: 98, right: 26, zIndex: 56, width: "min(280px,calc(100vw - 52px))", background: "#fff", color: "#0e0e0e", borderRadius: 14, borderBottomRightRadius: 4, padding: "14px 16px", boxShadow: "0 12px 34px rgba(0,0,0,.45)", textDecoration: "none", display: "flex", gap: 12, alignItems: "flex-start", animation: "waPopIn .4s ease both" }}
+        >
+          <span style={{ width: 38, height: 38, borderRadius: "50%", background: "#25d366", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+            <WhatsApp size={22} fill="#fff" />
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontWeight: 700, fontSize: 14, color: "#0e0e0e" }}>Barbería El Ejemplo</span>
+            <span style={{ display: "block", fontSize: 13, lineHeight: 1.45, color: "#444", marginTop: 2 }}>¿Te toca pelarte? ✂️ Reserva tu cita en 30 segundos.</span>
+          </span>
+          <button
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setWaPopup(false); }}
+            aria-label="Cerrar notificación"
+            style={{ position: "absolute", top: 6, right: 8, background: "transparent", border: "none", color: "#999", fontSize: 18, lineHeight: 1, cursor: "pointer", padding: 2 }}
+          >
+            ×
+          </button>
+        </a>
+      )}
       <a href={WA_LINK} target="_blank" rel="noopener noreferrer" className="fab" aria-label="Reservar por WhatsApp" style={{ position: "fixed", bottom: 26, right: 26, zIndex: 55, width: 60, height: 60, borderRadius: "50%", background: "#25d366", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 24px rgba(37,211,102,.45)", animation: "floatpulse 2.6s ease-in-out infinite" }}>
         <WhatsApp size={32} fill="#fff" />
       </a>

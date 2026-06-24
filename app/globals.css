@@ -13,6 +13,7 @@ body {
 @keyframes spinpole { to { background-position: 0 -28px; } }
 @keyframes floatpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes revealIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes waPopIn { from { opacity: 0; transform: translateY(12px) scale(.92); } to { opacity: 1; transform: none; } }
 
 /* pure-CSS scroll reveal — JS-independent, always ends visible (fill both) */
 [data-reveal] {
@@ -75,6 +76,10 @@ body {
 .fab { transition: background .25s ease; }
 .fab:hover { background: #1fb855; }
 
+/* Carrusel horizontal sin barra de scroll visible */
+.hide-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-scroll::-webkit-scrollbar { display: none; }
+
 /* ===== Responsive: stack + mobile nav ===== */
 @media (max-width: 860px) {
   .desk-nav { display: none !important; }
@@ -85,10 +90,10 @@ body {
   .hero-h1 { font-size: 64px !important; }
   .gallery-cols { column-count: 2 !important; }
   .sec-pad { padding-left: 22px !important; padding-right: 22px !important; }
+  .proc-row { flex-direction: column !important; align-items: center !important; gap: 30px !important; }
+  .proc-line { display: none !important; }
 }
 @media (max-width: 520px) {
   .hero-h1 { font-size: 46px !important; }
   .gallery-cols { column-count: 1 !important; }
-  .proc-row { flex-direction: column !important; }
-  .proc-line { display: none !important; }
 }
